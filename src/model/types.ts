@@ -145,6 +145,8 @@ export interface Physio {
   done: Record<string, PhysioDone>;
   /** date → the reminder was moved to this moment ("Αργότερα") */
   snoozed: Record<string, number>;
+  /** date → no exercises that day, on purpose ("Παράλειψη"), marked at this moment */
+  skipped: Record<string, number>;
   appointments: Appointment[];
 }
 
