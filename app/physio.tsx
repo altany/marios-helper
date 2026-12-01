@@ -55,7 +55,14 @@ const WEEKS = 4;
 type Draft = { id: string; date: string; time: string; note: string; isNew: boolean };
 
 const pawColor = (status: PhysioStatus, c: Colors) =>
-  ({ done: c.accent, missed: c.danger, due: c.warn, upcoming: c.textMuted, off: c.textMuted })[status];
+  ({
+    done: c.accent,
+    skipped: c.textSoft,
+    missed: c.danger,
+    due: c.warn,
+    upcoming: c.textMuted,
+    off: c.textMuted,
+  })[status];
 
 export default function PhysioScreen() {
   const c = useColors();
@@ -203,7 +210,7 @@ export default function PhysioScreen() {
                     ]}
                   >
                     <Ionicons
-                      name={v.status === 'done' ? 'paw' : 'paw-outline'}
+                      name={v.status === 'done' ? 'paw' : v.status === 'skipped' ? 'remove-circle-outline' : 'paw-outline'}
                       size={22}
                       color={pawColor(v.status, c)}
                       style={{ opacity: future || v.status === 'off' ? 0.35 : 1 }}
@@ -217,8 +224,8 @@ export default function PhysioScreen() {
             </View>
             <Text style={[s.hint, { color: c.textMuted, textAlign: 'center' }]}>
               {t(
-                'Γεμάτο πατουσάκι: έγινε · Κόκκινο: δεν σημειώθηκε. Πάτα μια μέρα για να τη σημειώσεις ή να το αναιρέσεις.',
-                'Filled paw: done · Red: not marked. Tap a day to mark it, or to undo.',
+                'Γεμάτο πατουσάκι: έγινε · Κόκκινο: δεν σημειώθηκε · Γκρι κύκλος: παράλειψη. Πάτα μια μέρα για να τη σημειώσεις ή να το αναιρέσεις.',
+                'Filled paw: done · Red: not marked · Grey circle: skipped. Tap a day to mark it, or to undo.',
               )}
             </Text>
           </Card>

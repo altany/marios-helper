@@ -10,7 +10,9 @@ import {
   saveAppointment,
   setPhysioDaily,
   setPhysioTime,
+  skipPhysio,
   snoozePhysio,
+  unskipPhysio,
   upcomingAppointments,
 } from '../src/engine/physio';
 import { addDays, atTime, MINUTE } from '../src/lib/time';
@@ -106,6 +108,32 @@ describe('daily physio', () => {
     expect(physioStreak(data, t('09:00', '2026-10-14'))).toBe(0); // 13 Oct was missed
   });
 
+  it('can be skipped for a day: no reminder, and it can be undone', () => {
+    const data = setup();
+    skipPhysio(data, DAY, t('10:00'));
+    expect(physioDay(data, DAY, t('19:00')).status).toBe('skipped');
+    const plan = planPhysio(data, t('18:30'), 7);
+    expect(plan.due).toBeNull();
+    expect(plan.alerts.map(a => a.notifId)).not.toContain(physioNotifId(DAY));
+    unskipPhysio(data, DAY);
+    expect(physioDay(data, DAY, t('19:00')).status).toBe('due');
+    // A past day too, e.g. yesterday, instead of leaving it as missed.
+    skipPhysio(data, '2026-10-11', t('09:00'));
+    expect(physioDay(data, '2026-10-11', t('09:00')).status).toBe('skipped');
+    // Marking it done after all replaces the skip.
+    markPhysio(data, '2026-10-11', t('09:05'));
+    expect(physioDay(data, '2026-10-11', t('09:05')).status).toBe('done');
+    expect(data.physio.skipped['2026-10-11']).toBeUndefined();
+  });
+
+  it('a skipped day neither counts nor breaks the days in a row', () => {
+    const data = setup();
+    markPhysio(data, '2026-10-10', t('18:00', '2026-10-10'));
+    skipPhysio(data, '2026-10-11', t('18:00', '2026-10-11'));
+    markPhysio(data, DAY, t('18:00'));
+    expect(physioStreak(data, t('19:00'))).toBe(2);
+  });
+
   it('starts counting again from the day it is turned back on', () => {
     const data = setup();
     setPhysioDaily(data, false, '2026-10-11');
@@ -155,7 +183,15 @@ describe('physio data', () => {
     const old = sampleData(t('08:00')) as Partial<AppData>;
     delete old.physio;
     const data = normalize(old as AppData);
-    expect(data.physio).toEqual({ daily: false, time: '18:00', done: {}, snoozed: {}, appointments: [] });
+    expect(data.physio).toEqual({ daily: false, time: '18:00', done: {}, snoozed: {}, skipped: {}, appointments: [] });
+  });
+
+  it('adds skipped days to data saved before they existed', () => {
+    const old = sampleData(t('08:00'));
+    const { skipped, ...before } = old.physio;
+    const data = normalize({ ...old, physio: before as AppData['physio'] });
+    expect(data.physio.skipped).toEqual({});
+    expect(physioDay(data, DAY, t('19:00')).status).toBe('off');
   });
 
   it('keeps about a year of history', () => {

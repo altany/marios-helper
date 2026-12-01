@@ -29,7 +29,14 @@ export const DEFAULT_SETTINGS: Settings = {
   language: 'auto',
 };
 
-export const defaultPhysio = (): Physio => ({ daily: false, time: '18:00', done: {}, snoozed: {}, appointments: [] });
+export const defaultPhysio = (): Physio => ({
+  daily: false,
+  time: '18:00',
+  done: {},
+  snoozed: {},
+  skipped: {},
+  appointments: [],
+});
 
 /** A fresh install (or "Σβήσιμο όλων") starts empty: medicines are added from the app. */
 export const defaultData = (): AppData => ({

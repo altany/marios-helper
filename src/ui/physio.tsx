@@ -7,7 +7,9 @@ import {
   physioDay,
   PhysioDayView,
   physioStreak,
+  skipPhysio,
   unmarkPhysio,
+  unskipPhysio,
   upcomingAppointments,
 } from '../engine/physio';
 import { t } from '../i18n';
@@ -42,6 +44,8 @@ export const physioStatusText = (day: PhysioDayView) => {
       return day.doneAt != null && dateKey(day.doneAt) === day.date
         ? t(`Έγινε στις ${toHHMM(day.doneAt)}`, `Done at ${toHHMM(day.doneAt)}`)
         : t('Έγινε', 'Done');
+    case 'skipped':
+      return t('Παραλείφθηκε', 'Skipped');
     case 'due':
       return t('Δεν έγινε ακόμα', 'Not done yet');
     case 'upcoming':
@@ -53,9 +57,16 @@ export const physioStatusText = (day: PhysioDayView) => {
   }
 };
 
-/** "Έγινε" for today, "Σημείωσε ότι έγινε" for a past day, "Αναίρεση" once done. */
+/**
+ * "Έγινε" or "Παράλειψη" for today, the same for a past day not marked, "Αναίρεση" once
+ * done or skipped. A skipped day has no reminder.
+ */
 export const PhysioActions = ({ day, today }: { day: PhysioDayView; today: string }) => {
-  if (day.status === 'done') {
+  const skip = async () => {
+    await act(d => skipPhysio(d, day.date, Date.now()));
+    toast(t('Φυσικοθεραπεία: παράλειψη', 'Physio: skipped'));
+  };
+  if (day.status === 'done' || day.status === 'skipped') {
     return (
       <Button
         small
@@ -63,32 +74,39 @@ export const PhysioActions = ({ day, today }: { day: PhysioDayView; today: strin
         label={t('Αναίρεση', 'Undo')}
         icon="arrow-undo-outline"
         style={{ alignSelf: 'flex-start' }}
-        onPress={() => act(d => unmarkPhysio(d, day.date))}
+        onPress={() => act(d => (day.status === 'done' ? unmarkPhysio(d, day.date) : unskipPhysio(d, day.date)))}
       />
     );
   }
   if (day.date === today && (day.status === 'due' || day.status === 'upcoming')) {
     return (
-      <Button
-        label={t('Έγινε', 'Done')}
-        kind="success"
-        icon="checkmark"
-        onPress={async () => {
-          await physioDone(day.date);
-          toast(t('Φυσικοθεραπεία: έγινε', 'Physio: done'));
-        }}
-      />
+      <>
+        <Button
+          label={t('Έγινε', 'Done')}
+          kind="success"
+          icon="checkmark"
+          onPress={async () => {
+            await physioDone(day.date);
+            toast(t('Φυσικοθεραπεία: έγινε', 'Physio: done'));
+          }}
+        />
+        <Button
+          small
+          kind="ghost"
+          label={t('Παράλειψη σήμερα', 'Skip today')}
+          icon="close-circle-outline"
+          style={{ alignSelf: 'center' }}
+          onPress={skip}
+        />
+      </>
     );
   }
   if (day.status === 'missed') {
     return (
-      <Button
-        small
-        label={t('Σημείωσε ότι έγινε', 'Mark as done')}
-        icon="checkmark"
-        style={{ alignSelf: 'flex-start' }}
-        onPress={() => physioDone(day.date)}
-      />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button small label={t('Σημείωσε ότι έγινε', 'Mark as done')} icon="checkmark" onPress={() => physioDone(day.date)} />
+        <Button small label={t('Παράλειψη', 'Skip')} icon="close-circle-outline" onPress={skip} />
+      </View>
     );
   }
   return null;
