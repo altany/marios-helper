@@ -163,11 +163,11 @@ it('snoozes from the notification', async () => {
   mockNotifs.fire(TEARSHIELD);
   await press(TEARSHIELD, 'snooze');
   expect(mockNotifs.displayed.has(TEARSHIELD)).toBe(false);
-  expect(mockNotifs.triggers.get(TEARSHIELD)?.trigger.timestamp).toBe(t('09:34'));
+  expect(mockNotifs.triggers.get(TEARSHIELD)?.trigger.timestamp).toBe(t('09:54')); // half an hour
 });
 
 it('ignores a button on a reminder that was already answered', async () => {
-  at('09:35');
+  at('09:55');
   mockNotifs.fire(TEARSHIELD);
   const stale = mockNotifs.displayed.get(TEARSHIELD)!.notification;
   await press(TEARSHIELD, 'give');
@@ -256,7 +256,7 @@ it('speaks English when the language is English', async () => {
   const { notification } = mockNotifs.triggers.get(stepNotifId(tomorrow, 0))!;
   expect(notification.title).toBe('Time for Blinkdrops, Mario!');
   expect(notification.android.style.text).toBe('<b>1 σταγόνα σε κάθε μάτι</b><br><i>Next: Tearshield in 20 minutes</i>');
-  expect(notification.android.actions.map((a: { title: string }) => a.title)).toEqual(['I gave it', 'Later 10 minutes']);
+  expect(notification.android.actions.map((a: { title: string }) => a.title)).toEqual(['I gave it', 'Later 30 minutes']);
 
   // Back to Greek: the scheduled reminders are rewritten.
   await update(d => {

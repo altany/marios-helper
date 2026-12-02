@@ -23,7 +23,7 @@ Mario has eye drops several times a day, an eye ointment 20 minutes after some o
 
 - **Reminders follow the real time.** The 20 minutes start when I tap "I gave it", not at the planned time. "Every 8 hours" means 8 hours after the dose I actually gave, so a late dose moves the rest of the day with it.
 - **A dose can't slip by.** A reminder stays until I answer it, rings again every 10 minutes, and comes back quietly if I swipe it away.
-- **The buttons work everywhere.** "I gave it" and "Later 10 minutes" work from the notification and from my watch, with the app closed, and the next medicine is scheduled right away.
+- **The buttons work everywhere.** "I gave it" and "Later" (half an hour by default) work from the notification and from my watch, with the app closed, and the next medicine is scheduled right away.
 - **I can plan ahead.** Every dose of the week is planned, so I can move or skip one medicine, a whole chain or the whole day.
 - **It checks the phone.** A checklist shows the settings that can stop reminders (notifications, exact alarms, battery saving) and opens the right screen to fix each one.
 - **Physio too.** A daily reminder for his exercises, the last four weeks as paw prints, and his visits to the physio.

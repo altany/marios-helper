@@ -18,7 +18,7 @@ export const kindInfo = (kind: MedKind) => MED_KINDS.find(k => k.kind === kind) 
 export const DEFAULT_SETTINGS: Settings = {
   paused: false,
   petName: 'Μάριο',
-  snoozeMin: 10,
+  snoozeMin: 30,
   repeatMin: 10,
   missAfterMin: 720,
   sticky: true,
